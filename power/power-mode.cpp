@@ -5,12 +5,13 @@
  */
 
 #include <aidl/android/hardware/power/BnPower.h>
-#include <android-base/file.h>
 #include <android-base/logging.h>
+#include <android-base/unique_fd.h>
+#include <fcntl.h>
 #include <sys/ioctl.h>
 
-#define SET_CUR_VALUE 0
-#define TOUCH_DOUBLETAP_MODE 14
+#include "../udfps/xiaomi_touch.h"
+
 #define TOUCH_MAGIC 't'
 #define TOUCH_IOC_SETMODE _IO(TOUCH_MAGIC, SET_CUR_VALUE)
 #define TOUCH_DEV_PATH "/dev/xiaomi-touch"
@@ -38,10 +39,18 @@ bool isDeviceSpecificModeSupported(Mode type, bool* _aidl_return) {
 bool setDeviceSpecificMode(Mode type, bool enabled) {
     switch (type) {
         case Mode::DOUBLE_TAP_TO_WAKE: {
-            int fd = open(TOUCH_DEV_PATH, O_RDWR);
-            int arg[3] = {TOUCH_ID, TOUCH_DOUBLETAP_MODE, enabled ? 1 : 0};
-            ioctl(fd, TOUCH_IOC_SETMODE, &arg);
-            close(fd);
+            ::android::base::unique_fd fd(open(TOUCH_DEV_PATH, O_RDWR | O_CLOEXEC));
+            if (fd.get() < 0) {
+                PLOG(ERROR) << "Cannot open " << TOUCH_DEV_PATH;
+                return true;
+            }
+            int arg[MAX_BUF_SIZE] = {TOUCH_ID, Touch_Doubletap_Mode, enabled ? 1 : 0};
+            int ret = ioctl(fd.get(), TOUCH_IOC_SETMODE, arg);
+            if (ret < 0) {
+                PLOG(ERROR) << "Cannot set double-tap mode";
+            } else if (ret != 0 || arg[0] < 0) {
+                LOG(ERROR) << "Double-tap mode failed: ioctl=" << ret << ", status=" << arg[0];
+            }
             return true;
         }
         default:
