@@ -863,7 +863,3 @@ service vendor.audio-hal /vendor/bin/hw/android.hardware.audio.service.mediatek
     task_profiles ProcessCapacityHigh HighPerformance
     socket audio_hw_socket seqpacket 0666 system system
     onrestart restart audioserver
-
-# Guard mappings used by hardened_malloc.
-on init
-    write /proc/sys/vm/max_map_count 1048576
