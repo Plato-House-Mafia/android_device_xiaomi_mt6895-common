@@ -1,0 +1,12 @@
+<!--
+ Copyright (C) 2023 The LineageOS Project
+
+ SPDX-License-Identifier: Apache-2.0
+-->
+<manifest version="2.0" type="device" target-level="7">
+    <hal format="hidl">
+        <name>vendor.xiaomi.hardware.fx.tunnel</name>
+        <transport>hwbinder</transport>
+        <fqname>@1.0::IMiFxTunnel/default</fqname>
+    </hal>
+</manifest>
