@@ -53,12 +53,6 @@ using ::aidl::android::hardware::biometrics::fingerprint::AcquiredInfo;
 
 namespace {
 
-template <typename T>
-static void set(const std::string& path, const T& value) {
-    std::ofstream file(path);
-    file << value;
-}
-
 static int64_t monotonicMillis() {
     return std::chrono::duration_cast<std::chrono::milliseconds>(
             std::chrono::steady_clock::now().time_since_epoch()).count();
@@ -178,11 +172,22 @@ class XiaomiMt6895UdfpsHandler : public UdfpsHandler {
     }
 
     void setFingerDown(bool pressed) {
-        mDevice->extCmd(mDevice, COMMAND_NIT, pressed ? PARAM_NIT_FOD : PARAM_NIT_NONE);
-
-        set(DISP_PARAM_PATH,
-            std::string(DISP_PARAM_LOCAL_HBM_MODE) + " " +
-                    (pressed ? DISP_PARAM_LOCAL_HBM_ON : DISP_PARAM_LOCAL_HBM_OFF));
+        // Stop capture before removing illumination on finger-up.
+        if (!pressed) {
+            mDevice->extCmd(mDevice, COMMAND_NIT, PARAM_NIT_NONE);
+        }
+        std::ofstream display(DISP_PARAM_PATH);
+        display << DISP_PARAM_LOCAL_HBM_MODE << " "
+                << (pressed ? DISP_PARAM_LOCAL_HBM_ON : DISP_PARAM_LOCAL_HBM_OFF);
+        display.flush();
+        if (!display) {
+            LOG(ERROR) << "Failed to request fingerprint illumination";
+            return;
+        }
+        // COMMAND_NIT tells Goodix that illumination is ready for capture.
+        if (pressed) {
+            mDevice->extCmd(mDevice, COMMAND_NIT, PARAM_NIT_FOD);
+        }
     }
 };
 
