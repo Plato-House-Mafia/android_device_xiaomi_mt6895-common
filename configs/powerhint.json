@@ -423,18 +423,6 @@
     },
     {
       "PowerHint": "EXPENSIVE_RENDERING",
-      "Node": "GpuPwrLevel",
-      "Duration": 0,
-      "Value": "0"
-    },
-    {
-      "PowerHint": "EXPENSIVE_RENDERING",
-      "Node": "MemFreq",
-      "Duration": 0,
-      "Value": "6400000000"
-    },
-    {
-      "PowerHint": "EXPENSIVE_RENDERING",
       "Node": "UclampFGMin",
       "Duration": 0,
       "Value": "30"
