@@ -307,11 +307,11 @@
       "Name": "UclampTAMin",
       "Path": "/dev/cpuctl/top-app/cpu.uclamp.min",
       "Values": [
-        "10",
+        "100",
         "30",
-        "100"
+        "10"
       ],
-      "DefaultIndex": 0,
+      "DefaultIndex": 2,
       "ResetOnInit": true
     },
     {
@@ -342,6 +342,12 @@
       "Node": "UclampFGMin",
       "Duration": 58,
       "Value": "10"
+    },
+    {
+      "PowerHint": "INTERACTION",
+      "Node": "UclampTAMin",
+      "Duration": 58,
+      "Value": "30"
     },
     {
       "PowerHint": "LAUNCH",
